@@ -1,0 +1,4 @@
+# Fremde Aufnahmen gehören nicht in dieses Projekt
+Sounds/voice_*
+*.zip
+Thumbs.db

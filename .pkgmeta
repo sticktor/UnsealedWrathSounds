@@ -1,0 +1,7 @@
+package-as: UnsealedWrathSounds
+
+ignore:
+  - README.md
+  - logo-400.png
+  - logo-1024.png
+  - logo.svg

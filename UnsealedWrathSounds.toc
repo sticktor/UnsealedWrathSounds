@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Unsealed Wrath Sounds
+## Notes: Plays a different sound for 0, 1, 2 or 3 procs (and 3 procs plus Windfury) when Unsealed Wrath releases your Echoes of Command.
+## Notes-deDE: Spielt je nach Anzahl der Procs (0 bis 3, dazu 3 mit Windfury) einen anderen Sound, wenn Unsealed Wrath deine Echos des Befehls auslöst.
+## Version: 1.3.0
+## SavedVariables: UnsealedWrathSoundsDB
+## IconTexture: Interface\Icons\spell_holy_blessedresillience
+
+Core.lua
+Options.lua
