@@ -20,6 +20,10 @@
 local ADDON, ns = ...
 if select(2, UnitClass("player")) ~= "PALADIN" then return end
 
+-- Nach einem Update kennt das Spiel neue Dateien erst nach einem Neustart. Bis dahin gilt Englisch.
+ns.L = ns.L or setmetatable({}, { __index = function(_, text) return text end })
+local L = ns.L
+
 local TALENT = 1310735
 local MAX_STACKS, ECHO_TIME, SEAL_TIME = 3, 15, 30
 local HOLY = 2                       -- Schadensart in UNIT_COMBAT
@@ -82,32 +86,32 @@ end
 -- Mehrere Einträge klingen gleichzeitig.
 ns.GROUPS = {
     { name = "Casino (WoW)",
-        { key = "wow4", name = "Jackpot mit Fanfare", 7466955, 7466957, 7467082 },
-        { key = "wow3", name = "Jackpot-Glocke und Münzregen", 7466955, 7466957 },
-        { key = "wow2", name = "Münzregen", 7466957 },
-        { key = "wow1", name = "Registrierkasse", 7466070 },
-        { key = "wow0", name = "Verloren", 7466959 },
-        { key = "wowbell", name = "Jackpot-Glocke", 7466955 },
+        { key = "wow4", name = L["Jackpot with fanfare"], 7466955, 7466957, 7467082 },
+        { key = "wow3", name = L["Jackpot bell and coins"], 7466955, 7466957 },
+        { key = "wow2", name = L["Shower of coins"], 7466957 },
+        { key = "wow1", name = L["Cash register"], 7466070 },
+        { key = "wow0", name = L["Jackpot lost"], 7466959 },
+        { key = "wowbell", name = L["Jackpot bell"], 7466955 },
     },
-    { name = "Spielautomat",
-        { key = "slot4", name = "Mega-Jackpot", "slot4" },
-        { key = "slot3", name = "Drei Walzen: Jackpot", "slot3" },
-        { key = "slot2", name = "Zwei Walzen", "slot2" },
-        { key = "slot1", name = "Eine Walze", "slot1" },
-        { key = "slot0", name = "Niete", "slot0" },
+    { name = L["Slot machine"],
+        { key = "slot4", name = L["Mega jackpot"], "slot4" },
+        { key = "slot3", name = L["Three reels: jackpot"], "slot3" },
+        { key = "slot2", name = L["Two reels"], "slot2" },
+        { key = "slot1", name = L["One reel"], "slot1" },
+        { key = "slot0", name = L["Blank"], "slot0" },
     },
-    { name = "Glocken",
-        { key = "proc4", name = "Vier Glocken mit Akkord", "proc4" },
-        { key = "proc3", name = "Drei Glocken mit Akkord", "proc3" },
-        { key = "proc2", name = "Zwei Glocken", "proc2" },
-        { key = "proc1", name = "Eine Glocke", "proc1" },
-        { key = "proc0", name = "Dumpfer Schlag", "proc0" },
+    { name = L["Bells"],
+        { key = "proc4", name = L["Four bells with chord"], "proc4" },
+        { key = "proc3", name = L["Three bells with chord"], "proc3" },
+        { key = "proc2", name = L["Two bells"], "proc2" },
+        { key = "proc1", name = L["One bell"], "proc1" },
+        { key = "proc0", name = L["Dull thud"], "proc0" },
     },
 }
 ns.PACKS = {
     { key = "casino", name = "Casino (WoW)", [0] = "wow0", "wow1", "wow2", "wow3", "wow4" },
-    { key = "slot", name = "Spielautomat", [0] = "slot0", "slot1", "slot2", "slot3", "slot4" },
-    { key = "bells", name = "Glocken", [0] = "none", "proc1", "proc2", "proc3", "proc4" },
+    { key = "slot", name = L["Slot machine"], [0] = "slot0", "slot1", "slot2", "slot3", "slot4" },
+    { key = "bells", name = L["Bells"], [0] = "none", "proc1", "proc2", "proc3", "proc4" },
 }
 
 local BUILTIN = {}
@@ -177,8 +181,8 @@ end
 -------------------------------------------------------------------------------
 local function WriteLog(p, result, wind, trace)
     local log = db.log
-    log[#log + 1] = ("%s %s stapel=%d ergebnis=%s windfury=%s casts=%s treffer=%s"):format(
-        date("%d.%m. %H:%M:%S"), p.seal, p.stacks, tostring(result), wind and "ja" or "nein",
+    log[#log + 1] = ("%s %s stacks=%d result=%s windfury=%s casts=%s hits=%s"):format(
+        date("%d.%m. %H:%M:%S"), p.seal, p.stacks, tostring(result), wind and "yes" or "no",
         table.concat(p.casts, "+"), trace)
     while #log > LOG_SIZE do table.remove(log, 1) end
     if db.debug then ns.Print(log[#log]) end
@@ -204,7 +208,7 @@ local function Resolve()
     -- Fehlt sogar der eigene Treffer des Siegels, ging der Schlag daneben und die Echos bleiben.
     local own = OWN_HIT[p.seal] or 0
     if best < own then
-        WriteLog(p, "daneben", false, trace)
+        WriteLog(p, "miss", false, trace)
         return
     end
 
@@ -230,7 +234,7 @@ end
 local function Hidden()
     if warned then return end
     warned = true
-    ns.Print("Das Spiel verbirgt hier die Kampfdaten, deshalb können gerade keine Procs erkannt werden.")
+    ns.Print(L["The game hides the combat data here, so procs cannot be detected right now."])
 end
 
 -------------------------------------------------------------------------------
@@ -366,16 +370,16 @@ frame:RegisterEvent("ADDON_LOADED")
 -------------------------------------------------------------------------------
 local function Status()
     local c = ns.counts
-    ns.Print(("Talent %s, Addon %s. Auslösungen seit dem Einloggen: %d (0 Procs: %d, 1: %d, 2: %d, 3: %d, 3 mit Windfury: %d)."):format(
-        ns.HasTalent() and "gelernt" or "nicht gelernt", db.enabled and "an" or "aus",
+    ns.Print(L["Talent %s, addon %s. Releases since login: %d (0 procs: %d, 1: %d, 2: %d, 3: %d, 3 with Windfury: %d)."]:format(
+        ns.HasTalent() and L["learned"] or L["not learned"], db.enabled and L["on"] or L["off"],
         c[0] + c[1] + c[2] + c[3] + c[4], c[0], c[1], c[2], c[3], c[4]))
 end
 
 function ns.Test(tier)
     if db.sounds[tier] == "none" then
-        ns.Print("Für diese Stufe ist kein Sound eingestellt.")
+        ns.Print(L["No sound is set for this tier."])
     elseif not ns.Play(tier) then
-        ns.Print("Der Sound ließ sich nicht abspielen. Ist der Ton an? Neue Sounddateien kennt das Spiel erst nach einem kompletten Neustart.")
+        ns.Print(L["The sound could not be played. Is sound turned on? The game only finds new sound files after a full restart."])
     end
 end
 
@@ -389,10 +393,10 @@ SlashCmdList.UNSEALEDWRATHSOUNDS = function(msg)
         Status()
     elseif cmd == "debug" then
         db.debug = not db.debug or nil
-        ns.Print("Protokoll im Chat " .. (db.debug and "an." or "aus."))
+        ns.Print(L["Log in chat: %s"]:format(db.debug and L["on"] or L["off"]))
     elseif cmd == "" then
         ns.OpenOptions()
     else
-        ns.Print("/uws öffnet die Einstellungen, /uws test 0-4 spielt einen Sound, /uws status zeigt die Zählung, /uws debug zeigt jede Auslösung im Chat.")
+        ns.Print(L["/uws opens the options, /uws test 0-4 plays a sound, /uws status shows the counts, /uws debug shows every release in chat."])
     end
 end

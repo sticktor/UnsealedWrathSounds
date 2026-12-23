@@ -1,14 +1,16 @@
 local _, ns = ...
 if not ns.Print then return end -- kein Paladin
 
+local L = ns.L
+
 local CHANNELS = {
-    { "Master", "Gesamt" },
-    { "SFX", "Soundeffekte" },
-    { "Music", "Musik" },
-    { "Ambience", "Umgebung" },
-    { "Dialog", "Dialog" },
+    { "Master", L["Master"] },
+    { "SFX", L["Sound effects"] },
+    { "Music", L["Music"] },
+    { "Ambience", L["Ambience"] },
+    { "Dialog", L["Dialog"] },
 }
-local ROWS = { { 4, "3 Procs + Windfury" }, { 3, "3 Procs" }, { 2, "2 Procs" }, { 1, "1 Proc" }, { 0, "Kein Proc" } }
+local ROWS = { { 4, L["3 procs + Windfury"] }, { 3, L["3 procs"] }, { 2, L["2 procs"] }, { 1, L["1 proc"] }, { 0, L["No proc"] } }
 
 local INDENT = 150
 
@@ -44,7 +46,7 @@ local function SoundMenu(tier)
     end
     return function(root)
         root:SetScrollMode(400)
-        root:CreateRadio("Kein Sound", selected, choose, "none")
+        root:CreateRadio(L["No sound"], selected, choose, "none")
         for _, group in ipairs(ns.GROUPS) do
             root:CreateDivider()
             root:CreateTitle(group.name)
@@ -53,7 +55,7 @@ local function SoundMenu(tier)
         local lsm = ns.SharedMedia()
         if not lsm then return end
         root:CreateDivider()
-        root:CreateTitle("Sounds anderer Addons")
+        root:CreateTitle(L["Sounds from other addons"])
         for _, name in ipairs(lsm:List("sound")) do
             if name ~= "None" then root:CreateRadio(name, selected, choose, "lsm:" .. name) end
         end
@@ -72,13 +74,13 @@ function ns.BuildOptions()
     info:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
     info:SetWidth(580)
     info:SetJustifyH("LEFT")
-    info:SetText("Schlägst du nach dem Siegel des Befehls mit einem anderen Siegel zu, würfelt jedes gespeicherte Echo auf einen Proc. Wähle ein Soundpaket oder stell für jede Stufe einen eigenen Sound ein.")
+    info:SetText(L["When you hit with another Seal after Seal of Command, each stored Echo rolls for a proc. Choose a sound pack, or set your own sound for each tier."])
 
     local enable = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
     enable:SetPoint("TOPLEFT", info, "BOTTOMLEFT", -4, -12)
     local enableText = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     enableText:SetPoint("LEFT", enable, "RIGHT", 4, 0)
-    enableText:SetText("Sounds abspielen")
+    enableText:SetText(L["Play sounds"])
     enable:SetScript("OnClick", function(self)
         ns.db.enabled = self:GetChecked() and true or false
         ns.Refresh()
@@ -91,9 +93,9 @@ function ns.BuildOptions()
         return label
     end
 
-    local packLabel = Label("Soundpaket", -14)
+    local packLabel = Label(L["Sound pack"], -14)
     packDrop = Dropdown(panel, 260, PackMenu)
-    packDrop:SetDefaultText("Eigene Mischung")
+    packDrop:SetDefaultText(L["Custom mix"])
     packDrop:SetPoint("LEFT", packLabel, "LEFT", INDENT, 0)
 
     for i, row in ipairs(ROWS) do
@@ -105,11 +107,11 @@ function ns.BuildOptions()
         local test = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
         test:SetSize(80, 24)
         test:SetPoint("LEFT", drop, "RIGHT", 10, 0)
-        test:SetText("Testen")
+        test:SetText(L["Test"])
         test:SetScript("OnClick", function() ns.Test(tier) end)
     end
 
-    local label = Label("Lautstärke über", -14 - (#ROWS + 1) * 36)
+    local label = Label(L["Volume channel"], -14 - (#ROWS + 1) * 36)
     local channel = Dropdown(panel, 260, function(root)
         for _, c in ipairs(CHANNELS) do
             root:CreateRadio(c[2], function(key) return ns.db.channel == key end,
@@ -122,7 +124,7 @@ function ns.BuildOptions()
     panel:SetScript("OnShow", function()
         enable:SetChecked(ns.db.enabled)
         talent:SetText(ns.HasTalent() and ""
-            or "|cffff4040Du hast Unsealed Wrath gerade nicht gelernt, deshalb bleibt das Addon still.|r")
+            or "|cffff4040" .. L["You do not have Unsealed Wrath right now, so the addon stays silent."] .. "|r")
     end)
 
     category = Settings.RegisterCanvasLayoutCategory(panel, "Unsealed Wrath Sounds")
@@ -131,7 +133,7 @@ end
 
 function ns.OpenOptions()
     if InCombatLockdown() then
-        ns.Print("Die Einstellungen lassen sich erst nach dem Kampf öffnen.")
+        ns.Print(L["The options can only be opened after combat."])
         return
     end
     Settings.OpenToCategory(category:GetID())
